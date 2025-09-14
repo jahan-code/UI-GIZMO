@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 Icon & Image Button Showcase</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Enhanced Button Styles with Icon Support */
+        .btn {
+            @apply inline-flex items-center justify-center rounded-md text-sm font-medium transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background;
+        }
+        
+        /* Button Sizes */
+        .xs { 
+            height: 28px; 
+            padding-left: 12px; 
+            padding-right: 12px; 
+            font-size: 12px; 
+            font-weight: 500; 
+        }
+        .sm { 
+            height: 32px; 
+            padding-left: 16px; 
+            padding-right: 16px; 
+            font-size: 14px; 
+            font-weight: 500; 
+        }
+        .md { 
+            height: 40px; 
+            padding-left: 24px; 
+            padding-right: 24px; 
+            font-size: 14px; 
+            font-weight: 500; 
+        }
+        .lg { 
+            height: 48px; 
+            padding-left: 32px; 
+            padding-right: 32px; 
+            font-size: 16px; 
+            font-weight: 500; 
+        }
+        .xl { 
+            height: 56px; 
+            padding-left: 40px; 
+            padding-right: 40px; 
+            font-size: 18px; 
+            font-weight: 500; 
+        }
+        .icon { 
+            height: 40px; 
+            width: 40px; 
+        }
+        .full { 
+            height: 40px; 
+            width: 100%; 
+        }
+        
+        /* Button Variants */
+        .primary { @apply bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500 shadow-md hover:shadow-lg border border-blue-700; }
+        .danger { @apply bg-red-600 text-white hover:bg-red-700 focus:ring-red-500 shadow-md hover:shadow-lg border border-red-700; }
+        .outline { @apply border-2 border-gray-400 text-gray-700 hover:bg-gray-50 focus:ring-gray-500 bg-white shadow-sm hover:shadow-md; }
+        .secondary { @apply bg-gray-100 text-gray-800 hover:bg-gray-200 focus:ring-gray-500 border border-gray-300 shadow-sm hover:shadow-md; }
+        .ghost { @apply text-gray-700 hover:bg-gray-100 focus:ring-gray-500 border border-transparent; }
+        .link { @apply text-blue-600 underline-offset-4 hover:underline focus:ring-blue-500 border border-transparent; }
+        
+        /* Custom Colors */
+        .red { 
+            background-color: #FF6B6B; 
+            color: white; 
+            border: 1px solid #FF5252;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .red:hover { 
+            background-color: #FF5252; 
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .teal { 
+            background-color: #4ECDC4; 
+            color: white; 
+            border: 1px solid #26A69A;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .teal:hover { 
+            background-color: #26A69A; 
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .blue { 
+            background-color: #45B7D1; 
+            color: white; 
+            border: 1px solid #2196F3;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .blue:hover { 
+            background-color: #2196F3; 
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .purple { 
+            background-color: #6C5CE7; 
+            color: white; 
+            border: 1px solid #5A4FCF;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .purple:hover { 
+            background-color: #5A4FCF; 
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .green { 
+            background-color: #10B981; 
+            color: white; 
+            border: 1px solid #059669;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .green:hover { 
+            background-color: #059669; 
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Gradients */
+        .grad1 { background: linear-gradient(to right, #FF6B6B, #4ECDC4); color: white; }
+        .grad2 { background: linear-gradient(to right, #667eea, #764ba2, #f093fb); color: white; }
+        .grad3 { background: linear-gradient(to right, #f093fb, #f5576c, #4facfe, #00f2fe); color: white; }
+        
+        /* Glassmorphism */
+        .glass-red { 
+            background: rgba(255, 107, 107, 0.1); 
+            backdrop-filter: blur(10px); 
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 107, 107, 0.2);
+            color: #FF6B6B;
+            box-shadow: 0 8px 32px 0 rgba(255, 107, 107, 0.37);
+        }
+        .glass-teal { 
+            background: rgba(78, 205, 196, 0.1); 
+            backdrop-filter: blur(10px); 
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(78, 205, 196, 0.2);
+            color: #4ECDC4;
+            box-shadow: 0 8px 32px 0 rgba(78, 205, 196, 0.37);
+        }
+        
+        /* Icon Sizes */
+        .icon-xs { width: 12px; height: 12px; }
+        .icon-sm { width: 14px; height: 14px; }
+        .icon-md { width: 16px; height: 16px; }
+        .icon-lg { width: 20px; height: 20px; }
+        .icon-xl { width: 24px; height: 24px; }
+        
+        /* Image Sizes */
+        .img-xs { width: 12px; height: 12px; }
+        .img-sm { width: 14px; height: 14px; }
+        .img-md { width: 16px; height: 16px; }
+        .img-lg { width: 20px; height: 20px; }
+        .img-xl { width: 24px; height: 24px; }
+        
+        /* Loading Animation */
+        .loading {
+            position: relative;
+            color: transparent;
+        }
+        .loading::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            top: 50%;
+            left: 50%;
+            margin-left: -8px;
+            margin-top: -8px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Showcase Styles */
+        .showcase-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .button-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+        }
+        
+        .button-label {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+        
+        .code-snippet {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.75rem;
+            background: #1f2937;
+            color: #10b981;
+            padding: 0.5rem;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+        
+        // Enhanced Button Component with Icon Support
+        const Button = ({ 
+            children, 
+            variant = 'primary', 
+            size = 'md', 
+            effect,
+            disabled = false,
+            loading = false,
+            onClick,
+            className = '',
+            icon,
+            iconPosition = 'left',
+            iconSize = 'md',
+            iconColor,
+            image,
+            imageAlt,
+            imageSize = 'md'
+        }) => {
+            const baseClasses = 'btn';
+            const variantClass = variant;
+            const sizeClass = size;
+            const effectClass = effect || '';
+            
+            // Icon size mappings
+            const iconSizes = {
+                xs: 'icon-xs',
+                sm: 'icon-sm',
+                md: 'icon-md',
+                lg: 'icon-lg',
+                xl: 'icon-xl'
+            };
+            
+            // Image size mappings
+            const imageSizes = {
+                xs: 'img-xs',
+                sm: 'img-sm',
+                md: 'img-md',
+                lg: 'img-lg',
+                xl: 'img-xl'
+            };
+            
+            // Icon component
+            const Icon = ({ icon, size, color }) => {
+                if (typeof icon === 'string') {
+                    return <span className={`${iconSizes[size]} flex items-center justify-center`} style={{ color }}>{icon}</span>;
+                }
+                return <div className={`${iconSizes[size]} flex items-center justify-center`} style={{ color }}>{icon}</div>;
+            };
+            
+            // Image component
+            const Image = ({ src, alt, size }) => (
+                <img 
+                    src={src} 
+                    alt={alt || ''} 
+                    className={`${imageSizes[size]} object-cover rounded`}
+                />
+            );
+            
+            // Loading spinner
+            const LoadingSpinner = () => (
+                <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                </div>
+            );
+            
+            // Determine content layout based on icon position
+            const renderContent = () => {
+                const iconElement = icon && <Icon icon={icon} size={iconSize} color={iconColor} />;
+                const imageElement = image && <Image src={image} alt={imageAlt} size={imageSize} />;
+                const textElement = children && <span className={loading ? 'opacity-0' : ''}>{children}</span>;
+
+                if (iconPosition === 'only') {
+                    return iconElement || imageElement;
+                }
+
+                if (iconPosition === 'top') {
+                    return (
+                        <div className="flex flex-col items-center gap-1">
+                            {iconElement || imageElement}
+                            {textElement}
+                        </div>
+                    );
+                }
+
+                if (iconPosition === 'bottom') {
+                    return (
+                        <div className="flex flex-col items-center gap-1">
+                            {textElement}
+                            {iconElement || imageElement}
+                        </div>
+                    );
+                }
+
+                if (iconPosition === 'right') {
+                    return (
+                        <div className="flex items-center gap-2">
+                            {textElement}
+                            {iconElement || imageElement}
+                        </div>
+                    );
+                }
+
+                // Default: left position
+                return (
+                    <div className="flex items-center gap-2">
+                        {iconElement || imageElement}
+                        {textElement}
+                    </div>
+                );
+            };
+
+            return (
+                <button
+                    className={`${baseClasses} ${variantClass} ${sizeClass} ${effectClass} ${loading ? 'loading' : ''} ${className}`.trim()}
+                    onClick={onClick}
+                    disabled={disabled || loading}
+                >
+                    {renderContent()}
+                    {loading && <LoadingSpinner />}
+                </button>
+            );
+        };
+        
+        // Icon Button Showcase Component
+        const IconButtonShowcase = () => {
+            const [selectedCategory, setSelectedCategory] = useState('emoji');
+            
+            const categories = {
+                emoji: {
+                    title: '😀 Emoji Icons',
+                    description: 'Fun emoji icons for buttons',
+                    buttons: [
+                        { icon: '⭐', text: 'Star', variant: 'primary' },
+                        { icon: '❤️', text: 'Love', variant: 'red' },
+                        { icon: '🚀', text: 'Launch', variant: 'grad1' },
+                        { icon: '🎨', text: 'Design', variant: 'purple' },
+                        { icon: '⚡', text: 'Fast', variant: 'yellow' },
+                        { icon: '🌟', text: 'Amazing', variant: 'grad2' },
+                        { icon: '💎', text: 'Premium', variant: 'glass-teal' },
+                        { icon: '🔥', text: 'Hot', variant: 'grad3' }
+                    ]
+                },
+                unicode: {
+                    title: '🔤 Unicode Icons',
+                    description: 'Clean unicode symbols',
+                    buttons: [
+                        { icon: '→', text: 'Next', variant: 'primary' },
+                        { icon: '←', text: 'Back', variant: 'secondary' },
+                        { icon: '↑', text: 'Up', variant: 'teal' },
+                        { icon: '↓', text: 'Down', variant: 'blue' },
+                        { icon: '✕', text: 'Close', variant: 'danger' },
+                        { icon: '✓', text: 'Done', variant: 'green' },
+                        { icon: '⚙️', text: 'Settings', variant: 'outline' },
+                        { icon: '🔧', text: 'Tools', variant: 'ghost' }
+                    ]
+                },
+                positions: {
+                    title: '📍 Icon Positions',
+                    description: 'Different icon positioning options',
+                    buttons: [
+                        { icon: '⭐', text: 'Left', iconPosition: 'left', variant: 'primary' },
+                        { icon: '⭐', text: 'Right', iconPosition: 'right', variant: 'teal' },
+                        { icon: '⭐', text: 'Top', iconPosition: 'top', variant: 'purple' },
+                        { icon: '⭐', text: 'Bottom', iconPosition: 'bottom', variant: 'green' },
+                        { icon: '⭐', text: '', iconPosition: 'only', variant: 'grad1' },
+                        { icon: '❤️', text: '', iconPosition: 'only', variant: 'red' },
+                        { icon: '🚀', text: '', iconPosition: 'only', variant: 'grad2' },
+                        { icon: '🎨', text: '', iconPosition: 'only', variant: 'grad3' }
+                    ]
+                },
+                sizes: {
+                    title: '📏 Icon Sizes',
+                    description: 'Different icon sizes',
+                    buttons: [
+                        { icon: '⭐', text: 'XS', iconSize: 'xs', variant: 'primary' },
+                        { icon: '⭐', text: 'SM', iconSize: 'sm', variant: 'teal' },
+                        { icon: '⭐', text: 'MD', iconSize: 'md', variant: 'purple' },
+                        { icon: '⭐', text: 'LG', iconSize: 'lg', variant: 'green' },
+                        { icon: '⭐', text: 'XL', iconSize: 'xl', variant: 'grad1' },
+                        { icon: '❤️', text: 'XS', iconSize: 'xs', variant: 'red' },
+                        { icon: '🚀', text: 'LG', iconSize: 'lg', variant: 'grad2' },
+                        { icon: '🎨', text: 'XL', iconSize: 'xl', variant: 'grad3' }
+                    ]
+                },
+                states: {
+                    title: '🔄 Button States',
+                    description: 'Loading and disabled states',
+                    buttons: [
+                        { icon: '⭐', text: 'Loading', loading: true, variant: 'primary' },
+                        { icon: '❤️', text: 'Disabled', disabled: true, variant: 'red' },
+                        { icon: '🚀', text: 'Normal', variant: 'teal' },
+                        { icon: '🎨', text: 'Hover Me', variant: 'purple' },
+                        { icon: '⚡', text: 'Click Me', variant: 'grad1' },
+                        { icon: '🌟', text: 'Active', variant: 'grad2' },
+                        { icon: '💎', text: 'Premium', variant: 'glass-teal' },
+                        { icon: '🔥', text: 'Hot', variant: 'grad3' }
+                    ]
+                },
+                images: {
+                    title: '🖼️ Image Buttons',
+                    description: 'Buttons with images (using placeholder images)',
+                    buttons: [
+                        { image: 'https://via.placeholder.com/24x24/FF6B6B/FFFFFF?text=U', text: 'User', variant: 'primary' },
+                        { image: 'https://via.placeholder.com/24x24/4ECDC4/FFFFFF?text=S', text: 'Settings', variant: 'teal' },
+                        { image: 'https://via.placeholder.com/24x24/6C5CE7/FFFFFF?text=P', text: 'Profile', variant: 'purple' },
+                        { image: 'https://via.placeholder.com/24x24/10B981/FFFFFF?text=D', text: 'Download', variant: 'green' },
+                        { image: 'https://via.placeholder.com/24x24/FF8C42/FFFFFF?text=U', text: 'Upload', variant: 'grad1' },
+                        { image: 'https://via.placeholder.com/24x24/FF69B4/FFFFFF?text=S', text: 'Share', variant: 'grad2' },
+                        { image: 'https://via.placeholder.com/24x24/45B7D1/FFFFFF?text=E', text: 'Edit', variant: 'grad3' },
+                        { image: 'https://via.placeholder.com/24x24/F9CA24/000000?text=D', text: 'Delete', variant: 'danger' }
+                    ]
+                }
+            };
+            
+            const handleButtonClick = (button) => {
+                console.log('Button clicked:', button);
+            };
+            
+            return (
+                <div style={{ 
+                    padding: '2rem', 
+                    fontFamily: 'system-ui, -apple-system, sans-serif',
+                    background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
+                    minHeight: '100vh'
+                }}>
+                    <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+                        {/* Header */}
+                        <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
+                            <h1 style={{ 
+                                fontSize: '3rem', 
+                                fontWeight: 'bold', 
+                                marginBottom: '1rem',
+                                color: '#1f2937'
+                            }}>
+                                🎨 Icon & Image Button Showcase
+                            </h1>
+                            <p style={{ 
+                                fontSize: '1.25rem', 
+                                color: '#6b7280',
+                                marginBottom: '2rem'
+                            }}>
+                                Enhanced buttons with icons, images, and advanced positioning
+                            </p>
+                        </div>
+                        
+                        {/* Category Navigation */}
+                        <div style={{ 
+                            background: 'white', 
+                            padding: '1.5rem', 
+                            borderRadius: '12px',
+                            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+                            marginBottom: '2rem'
+                        }}>
+                            <h2 style={{ 
+                                fontSize: '1.25rem', 
+                                fontWeight: 'bold',
+                                color: '#374151',
+                                marginBottom: '1rem'
+                            }}>
+                                📂 Categories
+                            </h2>
+                            <div style={{ 
+                                display: 'flex', 
+                                flexWrap: 'wrap', 
+                                gap: '0.5rem' 
+                            }}>
+                                {Object.entries(categories).map(([key, category]) => (
+                                    <button
+                                        key={key}
+                                        onClick={() => setSelectedCategory(key)}
+                                        style={{
+                                            background: selectedCategory === key ? '#3B82F6' : '#f3f4f6',
+                                            color: selectedCategory === key ? 'white' : '#374151',
+                                            border: 'none',
+                                            padding: '0.5rem 1rem',
+                                            borderRadius: '6px',
+                                            cursor: 'pointer',
+                                            fontSize: '0.875rem',
+                                            fontWeight: '500',
+                                            transition: 'all 0.2s'
+                                        }}
+                                    >
+                                        {category.title}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        
+                        {/* Selected Category */}
+                        {selectedCategory && (
+                            <div className="showcase-section">
+                                <h2 style={{ 
+                                    fontSize: '2rem', 
+                                    fontWeight: 'bold',
+                                    color: '#1f2937',
+                                    marginBottom: '0.5rem'
+                                }}>
+                                    {categories[selectedCategory].title}
+                                </h2>
+                                <p style={{ 
+                                    fontSize: '1rem', 
+                                    color: '#6b7280',
+                                    marginBottom: '2rem'
+                                }}>
+                                    {categories[selectedCategory].description}
+                                </p>
+                                
+                                <div className="button-grid">
+                                    {categories[selectedCategory].buttons.map((button, index) => (
+                                        <div key={index} className="button-item">
+                                            <Button
+                                                variant={button.variant}
+                                                size="md"
+                                                icon={button.icon}
+                                                iconPosition={button.iconPosition || 'left'}
+                                                iconSize={button.iconSize || 'md'}
+                                                image={button.image}
+                                                imageAlt={button.imageAlt}
+                                                imageSize={button.imageSize || 'md'}
+                                                loading={button.loading}
+                                                disabled={button.disabled}
+                                                onClick={() => handleButtonClick(button)}
+                                            >
+                                                {button.text}
+                                            </Button>
+                                            <div className="button-label">
+                                                <strong>{button.text || 'Icon Only'}</strong>
+                                                <br />
+                                                {button.variant} • {button.iconSize || 'md'} • {button.iconPosition || 'left'}
+                                            </div>
+                                            <div className="code-snippet">
+                                                {`<Button variant="${button.variant}" icon="${button.icon || ''}" iconPosition="${button.iconPosition || 'left'}" iconSize="${button.iconSize || 'md'}">${button.text || ''}</Button>`}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                        
+                        {/* Usage Examples */}
+                        <div className="showcase-section">
+                            <h2 style={{ 
+                                fontSize: '2rem', 
+                                fontWeight: 'bold',
+                                color: '#1f2937',
+                                marginBottom: '1rem'
+                            }}>
+                                💻 Usage Examples
+                            </h2>
+                            <div style={{ 
+                                background: '#1f2937', 
+                                padding: '1.5rem', 
+                                borderRadius: '8px',
+                                color: '#f9fafb'
+                            }}>
+                                <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '1rem', color: '#10b981' }}>
+                                    Code Examples:
+                                </h3>
+                                <div style={{ display: 'grid', gap: '1rem' }}>
+                                    <div>
+                                        <p style={{ color: '#d1d5db', marginBottom: '0.5rem' }}>Emoji Icon Button:</p>
+                                        <code style={{ color: '#10b981', fontSize: '0.875rem' }}>
+                                            {`<Button variant="primary" icon="⭐" iconPosition="left">Star Button</Button>`}
+                                        </code>
+                                    </div>
+                                    <div>
+                                        <p style={{ color: '#d1d5db', marginBottom: '0.5rem' }}>Icon Only Button:</p>
+                                        <code style={{ color: '#10b981', fontSize: '0.875rem' }}>
+                                            {`<Button variant="red" icon="❤️" iconPosition="only" size="icon" />`}
+                                        </code>
+                                    </div>
+                                    <div>
+                                        <p style={{ color: '#d1d5db', marginBottom: '0.5rem' }}>Image Button:</p>
+                                        <code style={{ color: '#10b981', fontSize: '0.875rem' }}>
+                                            {`<Button variant="teal" image="/path/to/image.png" imageAlt="Logo">With Image</Button>`}
+                                        </code>
+                                    </div>
+                                    <div>
+                                        <p style={{ color: '#d1d5db', marginBottom: '0.5rem' }}>Loading Button:</p>
+                                        <code style={{ color: '#10b981', fontSize: '0.875rem' }}>
+                                            {`<Button variant="primary" loading={true}>Loading...</Button>`}
+                                        </code>
+                                    </div>
+                                    <div>
+                                        <p style={{ color: '#d1d5db', marginBottom: '0.5rem' }}>Custom Icon Size:</p>
+                                        <code style={{ color: '#10b981', fontSize: '0.875rem' }}>
+                                            {`<Button variant="grad1" icon="🚀" iconSize="xl" iconPosition="right">Launch</Button>`}
+                                        </code>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {/* Footer */}
+                        <footer style={{ 
+                            textAlign: 'center', 
+                            padding: '2rem 0',
+                            borderTop: '1px solid #e5e7eb',
+                            marginTop: '3rem'
+                        }}>
+                            <p style={{ color: '#6b7280' }}>
+                                🎨 Icon & Image Button Showcase - Enhanced buttons with full icon support!
+                            </p>
+                        </footer>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<IconButtonShowcase />, document.getElementById('root'));
+    </script>
+</body>
+</html>

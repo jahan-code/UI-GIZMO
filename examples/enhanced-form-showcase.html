@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 Enhanced Form Showcase</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Enhanced Input Styles */
+        .input {
+            @apply w-full border rounded-md transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:opacity-50 disabled:cursor-not-allowed;
+        }
+        
+        /* Input Variants */
+        .input-primary { @apply border-blue-600 focus:border-blue-700 focus:ring-blue-500 bg-white; }
+        .input-danger { @apply border-red-600 focus:border-red-700 focus:ring-red-500 bg-white; }
+        .input-outline { @apply border-2 border-gray-400 focus:border-gray-600 focus:ring-gray-500 bg-white; }
+        .input-secondary { @apply border-gray-300 focus:border-gray-500 focus:ring-gray-500 bg-gray-50; }
+        .input-ghost { @apply border-transparent focus:border-gray-400 focus:ring-gray-500 bg-transparent; }
+        .input-link { @apply border-transparent focus:border-blue-400 focus:ring-blue-500 bg-transparent; }
+        
+        /* Custom Colors */
+        .input-red { @apply border-red-500 focus:border-red-600 focus:ring-red-500 bg-white; }
+        .input-teal { @apply border-teal-500 focus:border-teal-600 focus:ring-teal-500 bg-white; }
+        .input-blue { @apply border-blue-500 focus:border-blue-600 focus:ring-blue-500 bg-white; }
+        .input-yellow { @apply border-yellow-500 focus:border-yellow-600 focus:ring-yellow-500 bg-white; }
+        .input-purple { @apply border-purple-500 focus:border-purple-600 focus:ring-purple-500 bg-white; }
+        .input-green { @apply border-green-500 focus:border-green-600 focus:ring-green-500 bg-white; }
+        .input-orange { @apply border-orange-500 focus:border-orange-600 focus:ring-orange-500 bg-white; }
+        .input-pink { @apply border-pink-500 focus:border-pink-600 focus:ring-pink-500 bg-white; }
+        
+        /* Gradients */
+        .input-grad1 { 
+            border: none; 
+            background: linear-gradient(to right, #FF6B6B, #4ECDC4); 
+            color: white; 
+        }
+        .input-grad1::placeholder { color: rgba(255, 255, 255, 0.7); }
+        .input-grad2 { 
+            border: none; 
+            background: linear-gradient(to right, #667eea, #764ba2, #f093fb); 
+            color: white; 
+        }
+        .input-grad2::placeholder { color: rgba(255, 255, 255, 0.7); }
+        .input-grad3 { 
+            border: none; 
+            background: linear-gradient(to right, #f093fb, #f5576c, #4facfe, #00f2fe); 
+            color: white; 
+        }
+        .input-grad3::placeholder { color: rgba(255, 255, 255, 0.7); }
+        
+        /* Glassmorphism */
+        .input-glass-red { 
+            border: 1px solid rgba(255, 107, 107, 0.2); 
+            background: rgba(255, 107, 107, 0.1); 
+            backdrop-filter: blur(10px); 
+            -webkit-backdrop-filter: blur(10px);
+            color: #FF6B6B;
+        }
+        .input-glass-red::placeholder { color: rgba(255, 107, 107, 0.7); }
+        .input-glass-teal { 
+            border: 1px solid rgba(78, 205, 196, 0.2); 
+            background: rgba(78, 205, 196, 0.1); 
+            backdrop-filter: blur(10px); 
+            -webkit-backdrop-filter: blur(10px);
+            color: #4ECDC4;
+        }
+        .input-glass-teal::placeholder { color: rgba(78, 205, 196, 0.7); }
+        .input-glass-blue { 
+            border: 1px solid rgba(69, 183, 209, 0.2); 
+            background: rgba(69, 183, 209, 0.1); 
+            backdrop-filter: blur(10px); 
+            -webkit-backdrop-filter: blur(10px);
+            color: #45B7D1;
+        }
+        .input-glass-blue::placeholder { color: rgba(69, 183, 209, 0.7); }
+        .input-glass-purple { 
+            border: 1px solid rgba(108, 92, 231, 0.2); 
+            background: rgba(108, 92, 231, 0.1); 
+            backdrop-filter: blur(10px); 
+            -webkit-backdrop-filter: blur(10px);
+            color: #6C5CE7;
+        }
+        .input-glass-purple::placeholder { color: rgba(108, 92, 231, 0.7); }
+        
+        /* Input Sizes */
+        .input-xs { height: 28px; padding: 0 8px; font-size: 12px; }
+        .input-sm { height: 32px; padding: 0 12px; font-size: 14px; }
+        .input-md { height: 40px; padding: 0 16px; font-size: 14px; }
+        .input-lg { height: 48px; padding: 0 20px; font-size: 16px; }
+        .input-xl { height: 56px; padding: 0 24px; font-size: 18px; }
+        .input-full { height: 40px; width: 100%; padding: 0 16px; font-size: 14px; }
+        
+        /* Effects */
+        .input-glow { box-shadow: 0 0 15px rgba(108, 92, 231, 0.5); }
+        .input-glow-red { box-shadow: 0 0 15px rgba(255, 107, 107, 0.5); }
+        .input-glow-teal { box-shadow: 0 0 15px rgba(78, 205, 196, 0.5); }
+        .input-glow-blue { box-shadow: 0 0 15px rgba(69, 183, 209, 0.5); }
+        .input-glow-green { box-shadow: 0 0 15px rgba(16, 185, 129, 0.5); }
+        .input-rounded { border-radius: 20px; }
+        .input-pill { border-radius: 50px; }
+        .input-success { @apply border-green-500 focus:border-green-600 focus:ring-green-500 bg-green-50; }
+        .input-error { @apply border-red-500 focus:border-red-600 focus:ring-red-500 bg-red-50; }
+        .input-warning { @apply border-yellow-500 focus:border-yellow-600 focus:ring-yellow-500 bg-yellow-50; }
+        .input-disabled { opacity: 0.5; cursor: not-allowed; background-color: #f3f4f6; }
+        .input-loading { position: relative; }
+        
+        /* Icon Sizes */
+        .icon-xs { width: 12px; height: 12px; }
+        .icon-sm { width: 14px; height: 14px; }
+        .icon-md { width: 16px; height: 16px; }
+        .icon-lg { width: 20px; height: 20px; }
+        .icon-xl { width: 24px; height: 24px; }
+        
+        /* Loading Spinner */
+        .loading-spinner {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            border: 2px solid #d1d5db;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Form Styles */
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            color: white;
+        }
+        
+        .form-glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+        }
+        
+        /* Label Styles */
+        .label {
+            @apply block text-sm font-medium mb-2;
+        }
+        
+        .label-primary { @apply text-blue-600; }
+        .label-danger { @apply text-red-600; }
+        .label-teal { @apply text-teal-600; }
+        .label-purple { @apply text-purple-600; }
+        .label-green { @apply text-green-600; }
+        .label-gradient { 
+            background: linear-gradient(to right, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .label-glow { 
+            text-shadow: 0 0 10px rgba(108, 92, 231, 0.5);
+            color: #6C5CE7;
+        }
+        
+        /* Showcase Styles */
+        .showcase-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        .input-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .code-snippet {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.75rem;
+            background: #1f2937;
+            color: #10b981;
+            padding: 0.5rem;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+        
+        // Enhanced Input Component
+        const Input = ({ 
+            type = 'text',
+            placeholder,
+            value,
+            onChange,
+            disabled = false,
+            error = false,
+            className = '',
+            icon,
+            iconPosition = 'left',
+            iconSize = 'md',
+            iconColor,
+            variant = 'primary',
+            size = 'md',
+            effect,
+            loading = false
+        }) => {
+            const baseClasses = 'input';
+            const variantClass = `input-${variant}`;
+            const sizeClass = `input-${size}`;
+            const effectClass = effect ? `input-${effect}` : '';
+            const errorClass = error ? 'input-error' : '';
+            
+            const isDisabled = disabled || loading || effect === 'disabled';
+            const showLoading = loading || effect === 'loading';
+            
+            // Icon component
+            const Icon = ({ icon, size, color }) => {
+                if (typeof icon === 'string') {
+                    return <span className={`icon-${size} flex items-center justify-center`} style={{ color }}>{icon}</span>;
+                }
+                return <div className={`icon-${size} flex items-center justify-center`} style={{ color }}>{icon}</div>;
+            };
+            
+            const inputElement = (
+                <input
+                    type={type}
+                    placeholder={placeholder}
+                    value={value}
+                    onChange={(e) => onChange?.(e.target.value)}
+                    disabled={isDisabled}
+                    className={`${baseClasses} ${variantClass} ${sizeClass} ${effectClass} ${errorClass} ${icon && iconPosition === 'left' ? 'pl-10' : ''} ${icon && iconPosition === 'right' ? 'pr-10' : ''} ${showLoading ? 'pr-10' : ''} ${className}`.trim()}
+                />
+            );
+            
+            if (icon || showLoading) {
+                return (
+                    <div className="relative">
+                        {inputElement}
+                        {icon && iconPosition === 'left' && (
+                            <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
+                                <Icon icon={icon} size={iconSize} color={iconColor} />
+                            </div>
+                        )}
+                        {icon && iconPosition === 'right' && !showLoading && (
+                            <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                                <Icon icon={icon} size={iconSize} color={iconColor} />
+                            </div>
+                        )}
+                        {showLoading && <div className="loading-spinner"></div>}
+                    </div>
+                );
+            }
+            
+            return inputElement;
+        };
+        
+        // Enhanced FormField Component
+        const FormField = ({ 
+            label, 
+            error, 
+            required = false, 
+            children, 
+            className = '',
+            labelVariant = 'primary',
+            labelSize = 'md'
+        }) => {
+            const labelClass = `label label-${labelVariant}`;
+            
+            return (
+                <div className={`input-item ${className}`}>
+                    {label && (
+                        <label className={labelClass}>
+                            {label}
+                            {required && <span className="text-red-500 ml-1">*</span>}
+                        </label>
+                    )}
+                    {children}
+                    {error && (
+                        <span className="text-red-500 text-sm mt-1">{error}</span>
+                    )}
+                </div>
+            );
+        };
+        
+        // Enhanced Form Component
+        const Form = ({ 
+            onSubmit, 
+            children, 
+            className = '',
+            variant = 'card',
+            background = 'white',
+            shadow = 'md'
+        }) => {
+            const formClass = variant === 'card' ? 'form-card' : 
+                             variant === 'gradient' ? 'form-gradient' :
+                             variant === 'glass' ? 'form-glass' : '';
+            
+            return (
+                <form 
+                    onSubmit={onSubmit}
+                    className={`${formClass} ${className}`}
+                >
+                    {children}
+                </form>
+            );
+        };
+        
+        // Enhanced Form Showcase Component
+        const EnhancedFormShowcase = () => {
+            const [selectedCategory, setSelectedCategory] = useState('variants');
+            const [formData, setFormData] = useState({
+                name: '',
+                email: '',
+                password: '',
+                message: ''
+            });
+            
+            const categories = {
+                variants: {
+                    title: '🎨 Input Variants',
+                    description: 'All button-style variants applied to inputs',
+                    inputs: [
+                        { variant: 'primary', placeholder: 'Primary Input' },
+                        { variant: 'danger', placeholder: 'Danger Input' },
+                        { variant: 'outline', placeholder: 'Outline Input' },
+                        { variant: 'secondary', placeholder: 'Secondary Input' },
+                        { variant: 'ghost', placeholder: 'Ghost Input' },
+                        { variant: 'link', placeholder: 'Link Input' },
+                        { variant: 'red', placeholder: 'Red Input' },
+                        { variant: 'teal', placeholder: 'Teal Input' },
+                        { variant: 'blue', placeholder: 'Blue Input' },
+                        { variant: 'purple', placeholder: 'Purple Input' },
+                        { variant: 'green', placeholder: 'Green Input' },
+                        { variant: 'orange', placeholder: 'Orange Input' }
+                    ]
+                },
+                gradients: {
+                    title: '🌈 Gradient Inputs',
+                    description: 'Beautiful gradient backgrounds',
+                    inputs: [
+                        { variant: 'grad1', placeholder: 'Gradient 1' },
+                        { variant: 'grad2', placeholder: 'Gradient 2' },
+                        { variant: 'grad3', placeholder: 'Gradient 3' }
+                    ]
+                },
+                glassmorphism: {
+                    title: '🔮 Glassmorphism Inputs',
+                    description: 'Modern frosted glass effects',
+                    inputs: [
+                        { variant: 'glass-red', placeholder: 'Glass Red' },
+                        { variant: 'glass-teal', placeholder: 'Glass Teal' },
+                        { variant: 'glass-blue', placeholder: 'Glass Blue' },
+                        { variant: 'glass-purple', placeholder: 'Glass Purple' }
+                    ]
+                },
+                icons: {
+                    title: '🎯 Icon Inputs',
+                    description: 'Inputs with icons and images',
+                    inputs: [
+                        { variant: 'primary', icon: '👤', iconPosition: 'left', placeholder: 'Username' },
+                        { variant: 'teal', icon: '📧', iconPosition: 'left', placeholder: 'Email' },
+                        { variant: 'purple', icon: '🔒', iconPosition: 'left', placeholder: 'Password' },
+                        { variant: 'green', icon: '🔍', iconPosition: 'right', placeholder: 'Search' },
+                        { variant: 'red', icon: '📱', iconPosition: 'left', placeholder: 'Phone' },
+                        { variant: 'blue', icon: '🌐', iconPosition: 'left', placeholder: 'Website' }
+                    ]
+                },
+                effects: {
+                    title: '✨ Special Effects',
+                    description: 'Enhanced visual effects',
+                    inputs: [
+                        { variant: 'primary', effect: 'glow', placeholder: 'Glow Effect' },
+                        { variant: 'teal', effect: 'glow-teal', placeholder: 'Teal Glow' },
+                        { variant: 'purple', effect: 'glow', placeholder: 'Purple Glow' },
+                        { variant: 'primary', effect: 'rounded', placeholder: 'Rounded' },
+                        { variant: 'teal', effect: 'pill', placeholder: 'Pill Shape' },
+                        { variant: 'green', effect: 'success', placeholder: 'Success State' },
+                        { variant: 'red', effect: 'error', placeholder: 'Error State' },
+                        { variant: 'yellow', effect: 'warning', placeholder: 'Warning State' }
+                    ]
+                },
+                sizes: {
+                    title: '📏 Input Sizes',
+                    description: 'Different input sizes',
+                    inputs: [
+                        { variant: 'primary', size: 'xs', placeholder: 'Extra Small' },
+                        { variant: 'teal', size: 'sm', placeholder: 'Small' },
+                        { variant: 'purple', size: 'md', placeholder: 'Medium (Default)' },
+                        { variant: 'green', size: 'lg', placeholder: 'Large' },
+                        { variant: 'red', size: 'xl', placeholder: 'Extra Large' },
+                        { variant: 'blue', size: 'full', placeholder: 'Full Width' }
+                    ]
+                },
+                states: {
+                    title: '🔄 Input States',
+                    description: 'Loading and disabled states',
+                    inputs: [
+                        { variant: 'primary', loading: true, placeholder: 'Loading...' },
+                        { variant: 'teal', disabled: true, placeholder: 'Disabled' },
+                        { variant: 'purple', error: true, placeholder: 'Error State' },
+                        { variant: 'green', placeholder: 'Normal State' }
+                    ]
+                },
+                forms: {
+                    title: '📋 Complete Forms',
+                    description: 'Full form examples with different styles',
+                    inputs: []
+                }
+            };
+            
+            const handleInputChange = (field, value) => {
+                setFormData(prev => ({ ...prev, [field]: value }));
+            };
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                console.log('Form submitted:', formData);
+            };
+            
+            return (
+                <div style={{ 
+                    padding: '2rem', 
+                    fontFamily: 'system-ui, -apple-system, sans-serif',
+                    background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
+                    minHeight: '100vh'
+                }}>
+                    <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+                        {/* Header */}
+                        <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
+                            <h1 style={{ 
+                                fontSize: '3rem', 
+                                fontWeight: 'bold', 
+                                marginBottom: '1rem',
+                                color: '#1f2937'
+                            }}>
+                                🎨 Enhanced Form Showcase
+                            </h1>
+                            <p style={{ 
+                                fontSize: '1.25rem', 
+                                color: '#6b7280',
+                                marginBottom: '2rem'
+                            }}>
+                                Comprehensive form customizations with all button-style variants
+                            </p>
+                        </div>
+                        
+                        {/* Category Navigation */}
+                        <div style={{ 
+                            background: 'white', 
+                            padding: '1.5rem', 
+                            borderRadius: '12px',
+                            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+                            marginBottom: '2rem'
+                        }}>
+                            <h2 style={{ 
+                                fontSize: '1.25rem', 
+                                fontWeight: 'bold',
+                                color: '#374151',
+                                marginBottom: '1rem'
+                            }}>
+                                📂 Categories
+                            </h2>
+                            <div style={{ 
+                                display: 'flex', 
+                                flexWrap: 'wrap', 
+                                gap: '0.5rem' 
+                            }}>
+                                {Object.entries(categories).map(([key, category]) => (
+                                    <button
+                                        key={key}
+                                        onClick={() => setSelectedCategory(key)}
+                                        style={{
+                                            background: selectedCategory === key ? '#3B82F6' : '#f3f4f6',
+                                            color: selectedCategory === key ? 'white' : '#374151',
+                                            border: 'none',
+                                            padding: '0.5rem 1rem',
+                                            borderRadius: '6px',
+                                            cursor: 'pointer',
+                                            fontSize: '0.875rem',
+                                            fontWeight: '500',
+                                            transition: 'all 0.2s'
+                                        }}
+                                    >
+                                        {category.title}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                        
+                        {/* Selected Category */}
+                        {selectedCategory && selectedCategory !== 'forms' && (
+                            <div className="showcase-section">
+                                <h2 style={{ 
+                                    fontSize: '2rem', 
+                                    fontWeight: 'bold',
+                                    color: '#1f2937',
+                                    marginBottom: '0.5rem'
+                                }}>
+                                    {categories[selectedCategory].title}
+                                </h2>
+                                <p style={{ 
+                                    fontSize: '1rem', 
+                                    color: '#6b7280',
+                                    marginBottom: '2rem'
+                                }}>
+                                    {categories[selectedCategory].description}
+                                </p>
+                                
+                                <div className="input-grid">
+                                    {categories[selectedCategory].inputs.map((input, index) => (
+                                        <div key={index} className="input-item">
+                                            <Input
+                                                variant={input.variant}
+                                                size={input.size || 'md'}
+                                                effect={input.effect}
+                                                icon={input.icon}
+                                                iconPosition={input.iconPosition}
+                                                iconSize={input.iconSize || 'md'}
+                                                loading={input.loading}
+                                                disabled={input.disabled}
+                                                error={input.error}
+                                                placeholder={input.placeholder}
+                                                value={formData[`input_${index}`] || ''}
+                                                onChange={(value) => setFormData(prev => ({ ...prev, [`input_${index}`]: value }))}
+                                            />
+                                            <div className="code-snippet">
+                                                {`<Input variant="${input.variant}"${input.size ? ` size="${input.size}"` : ''}${input.effect ? ` effect="${input.effect}"` : ''}${input.icon ? ` icon="${input.icon}" iconPosition="${input.iconPosition || 'left'}"` : ''} placeholder="${input.placeholder}" />`}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                        
+                        {/* Complete Forms */}
+                        {selectedCategory === 'forms' && (
+                            <div>
+                                {/* Card Form */}
+                                <div className="showcase-section">
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '1rem' }}>
+                                        📋 Card Form
+                                    </h2>
+                                    <Form variant="card" onSubmit={handleSubmit}>
+                                        <div style={{ display: 'grid', gap: '1rem' }}>
+                                            <FormField label="Name" required>
+                                                <Input 
+                                                    variant="primary" 
+                                                    placeholder="Enter your name"
+                                                    value={formData.name}
+                                                    onChange={(value) => handleInputChange('name', value)}
+                                                />
+                                            </FormField>
+                                            <FormField label="Email" required>
+                                                <Input 
+                                                    variant="teal" 
+                                                    icon="📧" 
+                                                    iconPosition="left"
+                                                    placeholder="Enter your email"
+                                                    value={formData.email}
+                                                    onChange={(value) => handleInputChange('email', value)}
+                                                />
+                                            </FormField>
+                                            <FormField label="Password" required>
+                                                <Input 
+                                                    variant="purple" 
+                                                    icon="🔒" 
+                                                    iconPosition="left"
+                                                    type="password"
+                                                    placeholder="Enter your password"
+                                                    value={formData.password}
+                                                    onChange={(value) => handleInputChange('password', value)}
+                                                />
+                                            </FormField>
+                                            <button 
+                                                type="submit"
+                                                style={{
+                                                    background: 'linear-gradient(to right, #667eea, #764ba2)',
+                                                    color: 'white',
+                                                    border: 'none',
+                                                    padding: '0.75rem 1.5rem',
+                                                    borderRadius: '8px',
+                                                    fontSize: '1rem',
+                                                    fontWeight: '500',
+                                                    cursor: 'pointer',
+                                                    marginTop: '1rem'
+                                                }}
+                                            >
+                                                Submit Form
+                                            </button>
+                                        </div>
+                                    </Form>
+                                </div>
+                                
+                                {/* Gradient Form */}
+                                <div className="showcase-section">
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '1rem' }}>
+                                        🌈 Gradient Form
+                                    </h2>
+                                    <Form variant="gradient" onSubmit={handleSubmit}>
+                                        <div style={{ display: 'grid', gap: '1rem' }}>
+                                            <FormField label="Username" labelVariant="gradient">
+                                                <Input 
+                                                    variant="grad1" 
+                                                    placeholder="Enter username"
+                                                />
+                                            </FormField>
+                                            <FormField label="Search" labelVariant="gradient">
+                                                <Input 
+                                                    variant="grad2" 
+                                                    icon="🔍" 
+                                                    iconPosition="right"
+                                                    placeholder="Search..."
+                                                />
+                                            </FormField>
+                                            <FormField label="Message" labelVariant="gradient">
+                                                <Input 
+                                                    variant="grad3" 
+                                                    placeholder="Enter your message"
+                                                />
+                                            </FormField>
+                                        </div>
+                                    </Form>
+                                </div>
+                                
+                                {/* Glassmorphism Form */}
+                                <div className="showcase-section">
+                                    <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '1rem' }}>
+                                        🔮 Glassmorphism Form
+                                    </h2>
+                                    <Form variant="glass" onSubmit={handleSubmit}>
+                                        <div style={{ display: 'grid', gap: '1rem' }}>
+                                            <FormField label="Glass Input" labelVariant="glow">
+                                                <Input 
+                                                    variant="glass-red" 
+                                                    placeholder="Glass red input"
+                                                />
+                                            </FormField>
+                                            <FormField label="Glass Input" labelVariant="glow">
+                                                <Input 
+                                                    variant="glass-teal" 
+                                                    placeholder="Glass teal input"
+                                                />
+                                            </FormField>
+                                            <FormField label="Glass Input" labelVariant="glow">
+                                                <Input 
+                                                    variant="glass-blue" 
+                                                    placeholder="Glass blue input"
+                                                />
+                                            </FormField>
+                                        </div>
+                                    </Form>
+                                </div>
+                            </div>
+                        )}
+                        
+                        {/* Usage Examples */}
+                        <div className="showcase-section">
+                            <h2 style={{ 
+                                fontSize: '2rem', 
+                                fontWeight: 'bold',
+                                color: '#1f2937',
+                                marginBottom: '1rem'
+                            }}>
+                                💻 Usage Examples
+                            </h2>
+                            <div style={{ 
+                                background: '#1f2937', 
+                                padding: '1.5rem', 
+                                borderRadius: '8px',
+                                color: '#f9fafb'
+                            }}>
+                                <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', marginBottom: '1rem', color: '#10b981' }}>
+                                    Code Examples:
+                                </h3>
+                                <div style={{ display: 'grid', gap: '1rem' }}>
+                                    <div>
+                                        <p style={{ color: '#d1d5db', marginBottom: '0.5rem' }}>Basic Input:</p>
+                                        <code style={{ color: '#10b981', fontSize: '0.875rem' }}>
+                                            {`<Input variant="primary" placeholder="Enter text" />`}
+                                        </code>
+                                    </div>
+                                    <div>
+                                        <p style={{ color: '#d1d5db', marginBottom: '0.5rem' }}>Input with Icon:</p>
+                                        <code style={{ color: '#10b981', fontSize: '0.875rem' }}>
+                                            {`<Input variant="teal" icon="📧" iconPosition="left" placeholder="Email" />`}
+                                        </code>
+                                    </div>
+                                    <div>
+                                        <p style={{ color: '#d1d5db', marginBottom: '0.5rem' }}>Gradient Input:</p>
+                                        <code style={{ color: '#10b981', fontSize: '0.875rem' }}>
+                                            {`<Input variant="grad1" placeholder="Gradient input" />`}
+                                        </code>
+                                    </div>
+                                    <div>
+                                        <p style={{ color: '#d1d5db', marginBottom: '0.5rem' }}>Glassmorphism Input:</p>
+                                        <code style={{ color: '#10b981', fontSize: '0.875rem' }}>
+                                            {`<Input variant="glass-blue" placeholder="Glass effect" />`}
+                                        </code>
+                                    </div>
+                                    <div>
+                                        <p style={{ color: '#d1d5db', marginBottom: '0.5rem' }}>Input with Effects:</p>
+                                        <code style={{ color: '#10b981', fontSize: '0.875rem' }}>
+                                            {`<Input variant="primary" effect="glow" placeholder="Glowing input" />`}
+                                        </code>
+                                    </div>
+                                    <div>
+                                        <p style={{ color: '#d1d5db', marginBottom: '0.5rem' }}>Complete Form:</p>
+                                        <code style={{ color: '#10b981', fontSize: '0.875rem' }}>
+                                            {`<Form variant="card">
+  <FormField label="Name" required>
+    <Input variant="primary" placeholder="Enter name" />
+  </FormField>
+</Form>`}
+                                        </code>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {/* Footer */}
+                        <footer style={{ 
+                            textAlign: 'center', 
+                            padding: '2rem 0',
+                            borderTop: '1px solid #e5e7eb',
+                            marginTop: '3rem'
+                        }}>
+                            <p style={{ color: '#6b7280' }}>
+                                🎨 Enhanced Form Showcase - All button customizations applied to forms!
+                            </p>
+                        </footer>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<EnhancedFormShowcase />, document.getElementById('root'));
+    </script>
+</body>
+</html>

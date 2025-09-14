@@ -1,0 +1,74 @@
+{
+  "name": "@jahanzaib9599/ui-gizmo",
+  "version": "1.0.0",
+  "description": "A comprehensive UI component library with unlimited customization options for React, Next.js, and HTML",
+  "main": "dist/index.js",
+  "module": "dist/index.esm.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "USAGE.md"
+  ],
+  "scripts": {
+    "build": "rollup -c",
+    "dev": "rollup -c -w",
+    "lint": "eslint src --ext .ts,.tsx",
+    "type-check": "tsc --noEmit",
+    "clean": "rimraf dist",
+    "prepublishOnly": "npm run clean && npm run build"
+  },
+  "keywords": [
+    "react",
+    "nextjs",
+    "ui",
+    "components",
+    "forms",
+    "buttons",
+    "inputs",
+    "customizable",
+    "tailwind",
+    "typescript"
+  ],
+  "author": "UI-GIZMO",
+  "license": "MIT",
+  "peerDependencies": {
+    "react": ">=16.8.0",
+    "react-dom": ">=16.8.0"
+  },
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^25.0.7",
+    "@rollup/plugin-node-resolve": "^15.2.3",
+    "@rollup/plugin-typescript": "^11.1.5",
+    "@types/react": "^18.2.45",
+    "@types/react-dom": "^18.2.18",
+    "@typescript-eslint/eslint-plugin": "^6.15.0",
+    "@typescript-eslint/parser": "^6.15.0",
+    "clsx": "^2.0.0",
+    "eslint": "^8.56.0",
+    "eslint-plugin-react": "^7.33.2",
+    "eslint-plugin-react-hooks": "^4.6.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "rimraf": "^5.0.5",
+    "rollup": "^4.9.1",
+    "rollup-plugin-dts": "^6.1.0",
+    "rollup-plugin-peer-deps-external": "^2.2.4",
+    "rollup-plugin-postcss": "^4.0.2",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "clsx": "^2.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jahanzaib9599/ui-gizmo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jahanzaib9599/ui-gizmo/issues"
+  },
+  "homepage": "https://github.com/jahanzaib9599/ui-gizmo#readme",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}

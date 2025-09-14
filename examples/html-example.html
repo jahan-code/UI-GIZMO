@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 UI-GIZMO HTML Example</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .hero-title {
+            font-size: 3rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 3rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .glass-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            color: white;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+        
+        // UI-GIZMO Components (simplified for HTML)
+        const Button = ({ 
+            variant = 'primary', 
+            size = 'md', 
+            icon, 
+            iconPosition = 'left',
+            iconSize = 'md',
+            iconColor,
+            children, 
+            onClick,
+            customStyles = {},
+            ...props 
+        }) => {
+            const baseClasses = 'inline-flex items-center justify-center font-medium rounded-md transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+            
+            const variants = {
+                primary: 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500',
+                danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
+                teal: 'bg-teal-600 text-white hover:bg-teal-700 focus:ring-teal-500',
+                purple: 'bg-purple-600 text-white hover:bg-purple-700 focus:ring-purple-500',
+                outline: 'border-2 border-gray-300 text-gray-700 hover:bg-gray-50 focus:ring-gray-500',
+                grad1: 'bg-gradient-to-r from-red-400 to-teal-400 text-white border-0',
+                grad2: 'bg-gradient-to-r from-purple-500 via-pink-500 to-red-500 text-white border-0',
+                'glass-blue': 'bg-blue-500/20 text-blue-600 border border-blue-500/20 backdrop-blur-md',
+                'glass-purple': 'bg-purple-500/20 text-purple-600 border border-purple-500/20 backdrop-blur-md'
+            };
+            
+            const sizes = {
+                xs: 'px-2 py-1 text-xs',
+                sm: 'px-3 py-2 text-sm',
+                md: 'px-4 py-2 text-sm',
+                lg: 'px-6 py-3 text-base',
+                xl: 'px-8 py-4 text-lg'
+            };
+            
+            const iconSizes = {
+                xs: 'w-3 h-3',
+                sm: 'w-4 h-4',
+                md: 'w-5 h-5',
+                lg: 'w-6 h-6',
+                xl: 'w-8 h-8'
+            };
+            
+            const Icon = () => {
+                if (!icon) return null;
+                return (
+                    <span 
+                        className={`${iconSizes[iconSize]} flex items-center justify-center`}
+                        style={{ color: iconColor }}
+                    >
+                        {icon}
+                    </span>
+                );
+            };
+            
+            return (
+                <button
+                    className={`${baseClasses} ${variants[variant]} ${sizes[size]}`}
+                    onClick={onClick}
+                    style={customStyles}
+                    {...props}
+                >
+                    {icon && iconPosition === 'left' && <Icon />}
+                    {icon && iconPosition === 'left' && <span className="ml-2">{children}</span>}
+                    {icon && iconPosition === 'right' && <span className="mr-2">{children}</span>}
+                    {icon && iconPosition === 'right' && <Icon />}
+                    {!icon && children}
+                </button>
+            );
+        };
+        
+        const Input = ({ 
+            variant = 'primary', 
+            size = 'md', 
+            icon, 
+            iconPosition = 'left',
+            iconSize = 'md',
+            iconColor,
+            placeholder,
+            value,
+            onChange,
+            type = 'text',
+            customStyles = {},
+            ...props 
+        }) => {
+            const baseClasses = 'w-full border rounded-md transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:opacity-50 disabled:cursor-not-allowed';
+            
+            const variants = {
+                primary: 'border-blue-600 focus:border-blue-700 focus:ring-blue-500 bg-white',
+                teal: 'border-teal-600 focus:border-teal-700 focus:ring-teal-500 bg-white',
+                purple: 'border-purple-600 focus:border-purple-700 focus:ring-purple-500 bg-white',
+                grad1: 'border-0 bg-gradient-to-r from-red-400 to-teal-400 text-white placeholder-white/70',
+                'glass-blue': 'border-blue-500/20 bg-blue-500/10 backdrop-blur-md text-blue-600 placeholder-blue-400/70',
+                'glass-purple': 'border-purple-500/20 bg-purple-500/10 backdrop-blur-md text-purple-600 placeholder-purple-400/70'
+            };
+            
+            const sizes = {
+                xs: 'h-7 px-2 text-xs',
+                sm: 'h-8 px-3 text-sm',
+                md: 'h-10 px-4 text-sm',
+                lg: 'h-12 px-6 text-base',
+                xl: 'h-14 px-8 text-lg'
+            };
+            
+            const iconSizes = {
+                xs: 'w-3 h-3',
+                sm: 'w-4 h-4',
+                md: 'w-5 h-5',
+                lg: 'w-6 h-6',
+                xl: 'w-8 h-8'
+            };
+            
+            const Icon = () => {
+                if (!icon) return null;
+                return (
+                    <span 
+                        className={`${iconSizes[iconSize]} flex items-center justify-center`}
+                        style={{ color: iconColor }}
+                    >
+                        {icon}
+                    </span>
+                );
+            };
+            
+            const inputElement = (
+                <input
+                    type={type}
+                    placeholder={placeholder}
+                    value={value}
+                    onChange={(e) => onChange?.(e.target.value)}
+                    className={`${baseClasses} ${variants[variant]} ${sizes[size]} ${icon && iconPosition === 'left' ? 'pl-10' : ''} ${icon && iconPosition === 'right' ? 'pr-10' : ''}`}
+                    style={customStyles}
+                    {...props}
+                />
+            );
+            
+            if (icon) {
+                return (
+                    <div className="relative">
+                        {inputElement}
+                        {icon && iconPosition === 'left' && (
+                            <div className="absolute left-3 top-1/2 transform -translate-y-1/2">
+                                <Icon />
+                            </div>
+                        )}
+                        {icon && iconPosition === 'right' && (
+                            <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                                <Icon />
+                            </div>
+                        )}
+                    </div>
+                );
+            }
+            
+            return inputElement;
+        };
+        
+        const FormField = ({ 
+            label, 
+            required = false, 
+            children, 
+            labelVariant = 'primary',
+            padding = '0.5rem 0',
+            ...props 
+        }) => {
+            const labelVariants = {
+                primary: 'text-blue-600',
+                teal: 'text-teal-600',
+                purple: 'text-purple-600',
+                glow: 'text-purple-600 drop-shadow-lg'
+            };
+            
+            return (
+                <div className="flex flex-col gap-1" style={{ padding }} {...props}>
+                    {label && (
+                        <label className={`block text-sm font-medium mb-2 ${labelVariants[labelVariant]}`}>
+                            {label}
+                            {required && <span className="text-red-500 ml-1">*</span>}
+                        </label>
+                    )}
+                    {children}
+                </div>
+            );
+        };
+        
+        const Form = ({ 
+            variant = 'card', 
+            children, 
+            padding = '2rem',
+            maxWidth = '100%',
+            margin = '0 auto',
+            fontFamily = 'Inter, sans-serif',
+            boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+            customStyles = {},
+            onSubmit,
+            ...props 
+        }) => {
+            const variants = {
+                card: 'bg-white rounded-lg',
+                gradient: 'bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg text-white',
+                glass: 'bg-white/10 backdrop-blur-md border border-white/20 rounded-lg',
+                minimal: 'bg-transparent'
+            };
+            
+            return (
+                <form 
+                    className={variants[variant]}
+                    style={{
+                        padding,
+                        maxWidth,
+                        margin,
+                        fontFamily,
+                        boxShadow,
+                        ...customStyles
+                    }}
+                    onSubmit={onSubmit}
+                    {...props}
+                >
+                    {children}
+                </form>
+            );
+        };
+        
+        // Main HTML Example Component
+        const HTMLExample = () => {
+            const [formData, setFormData] = useState({
+                name: '',
+                email: '',
+                message: ''
+            });
+            
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                console.log('Form submitted:', formData);
+                alert('Form submitted! Check console for data.');
+            };
+            
+            const handleInputChange = (field, value) => {
+                setFormData(prev => ({ ...prev, [field]: value }));
+            };
+            
+            return (
+                <div className="container">
+                    <h1 className="hero-title">
+                        🎨 UI-GIZMO HTML Example
+                    </h1>
+                    
+                    {/* Hero Section */}
+                    <div className="card">
+                        <h2 className="section-title">🚀 HTML + UI-GIZMO</h2>
+                        <p className="text-lg text-gray-600 mb-6">
+                            Use UI-GIZMO components in vanilla HTML with React and Babel. No build process required!
+                        </p>
+                        
+                        <div className="flex flex-wrap gap-4">
+                            <Button 
+                                variant="primary" 
+                                size="lg"
+                                customStyles={{
+                                    background: 'linear-gradient(45deg, #3b82f6, #1d4ed8)',
+                                    color: 'white',
+                                    border: 'none',
+                                    boxShadow: '0 4px 15px rgba(59, 130, 246, 0.3)'
+                                }}
+                            >
+                                Get Started
+                            </Button>
+                            <Button 
+                                variant="outline" 
+                                size="lg"
+                                customStyles={{
+                                    border: '2px solid #3b82f6',
+                                    color: '#3b82f6',
+                                    background: 'transparent'
+                                }}
+                            >
+                                Learn More
+                            </Button>
+                        </div>
+                    </div>
+                    
+                    {/* Button Showcase */}
+                    <div className="card">
+                        <h2 className="section-title">🎯 Button Showcase</h2>
+                        <div className="grid">
+                            <Button variant="primary">Primary</Button>
+                            <Button variant="danger">Danger</Button>
+                            <Button variant="teal">Teal</Button>
+                            <Button variant="purple">Purple</Button>
+                            <Button variant="grad1">Gradient 1</Button>
+                            <Button variant="grad2">Gradient 2</Button>
+                            <Button variant="glass-blue">Glass Blue</Button>
+                            <Button variant="glass-purple">Glass Purple</Button>
+                        </div>
+                    </div>
+                    
+                    {/* Button with Icons */}
+                    <div className="card">
+                        <h2 className="section-title">🎭 Buttons with Icons</h2>
+                        <div className="grid">
+                            <Button icon="🚀" iconPosition="left">Launch</Button>
+                            <Button icon="📧" iconPosition="right">Send Email</Button>
+                            <Button icon="🔒" iconPosition="left" variant="danger">Secure</Button>
+                            <Button icon="⭐" iconColor="#ffd700">Star</Button>
+                            <Button icon="❤️" iconColor="#ff6b6b">Love</Button>
+                            <Button icon="🎨" iconSize="lg">Art</Button>
+                        </div>
+                    </div>
+                    
+                    {/* Input Showcase */}
+                    <div className="card">
+                        <h2 className="section-title">📝 Input Showcase</h2>
+                        <div className="grid">
+                            <Input variant="primary" placeholder="Primary input" />
+                            <Input variant="teal" placeholder="Teal input" />
+                            <Input variant="purple" placeholder="Purple input" />
+                            <Input variant="grad1" placeholder="Gradient input" />
+                            <Input variant="glass-blue" placeholder="Glass input" />
+                            <Input 
+                                variant="primary" 
+                                icon="📧" 
+                                iconPosition="left" 
+                                placeholder="Email with icon" 
+                            />
+                            <Input 
+                                variant="teal" 
+                                icon="🔍" 
+                                iconPosition="right" 
+                                placeholder="Search with icon" 
+                            />
+                            <Input 
+                                variant="purple" 
+                                icon="🔒" 
+                                iconPosition="left" 
+                                type="password" 
+                                placeholder="Password with icon" 
+                            />
+                        </div>
+                    </div>
+                    
+                    {/* Contact Form */}
+                    <div className="card">
+                        <h2 className="section-title">📋 Contact Form</h2>
+                        <Form 
+                            variant="card" 
+                            padding="2rem" 
+                            maxWidth="600px"
+                            fontFamily="'Inter', sans-serif"
+                            boxShadow="0 20px 25px -5px rgba(0,0,0,0.1)"
+                            onSubmit={handleSubmit}
+                        >
+                            <h3 style={{ 
+                                fontSize: '1.5rem', 
+                                fontWeight: 'bold', 
+                                marginBottom: '1.5rem',
+                                textAlign: 'center',
+                                background: 'linear-gradient(45deg, #667eea, #764ba2)',
+                                WebkitBackgroundClip: 'text',
+                                WebkitTextFillColor: 'transparent'
+                            }}>
+                                Get in Touch
+                            </h3>
+                            
+                            <FormField 
+                                label="Full Name" 
+                                required
+                                labelVariant="primary"
+                            >
+                                <Input 
+                                    variant="primary"
+                                    placeholder="Enter your full name"
+                                    value={formData.name}
+                                    onChange={(value) => handleInputChange('name', value)}
+                                    customStyles={{
+                                        padding: '15px 20px',
+                                        borderRadius: '10px',
+                                        fontSize: '16px'
+                                    }}
+                                />
+                            </FormField>
+                            
+                            <FormField 
+                                label="Email Address" 
+                                required
+                                labelVariant="teal"
+                            >
+                                <Input 
+                                    type="email"
+                                    variant="teal"
+                                    icon="📧"
+                                    iconPosition="left"
+                                    placeholder="Enter your email"
+                                    value={formData.email}
+                                    onChange={(value) => handleInputChange('email', value)}
+                                    customStyles={{
+                                        padding: '15px 20px',
+                                        borderRadius: '10px',
+                                        fontSize: '16px'
+                                    }}
+                                />
+                            </FormField>
+                            
+                            <FormField 
+                                label="Message" 
+                                labelVariant="purple"
+                            >
+                                <Input 
+                                    variant="purple"
+                                    placeholder="Enter your message"
+                                    value={formData.message}
+                                    onChange={(value) => handleInputChange('message', value)}
+                                    customStyles={{
+                                        padding: '15px 20px',
+                                        borderRadius: '10px',
+                                        fontSize: '16px',
+                                        minHeight: '120px',
+                                        resize: 'vertical'
+                                    }}
+                                />
+                            </FormField>
+                            
+                            <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
+                                <Button 
+                                    type="submit"
+                                    variant="grad1"
+                                    size="lg"
+                                    customStyles={{
+                                        background: 'linear-gradient(45deg, #ff6b6b, #4ecdc4)',
+                                        color: 'white',
+                                        border: 'none',
+                                        boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
+                                        flex: 1,
+                                        padding: '15px 30px',
+                                        borderRadius: '10px',
+                                        fontSize: '18px',
+                                        fontWeight: '600'
+                                    }}
+                                >
+                                    Send Message
+                                </Button>
+                                
+                                <Button 
+                                    type="button"
+                                    variant="outline"
+                                    size="lg"
+                                    customStyles={{
+                                        border: '2px solid #e5e7eb',
+                                        color: '#6b7280',
+                                        background: 'transparent',
+                                        flex: 1,
+                                        padding: '15px 30px',
+                                        borderRadius: '10px',
+                                        fontSize: '18px',
+                                        fontWeight: '600'
+                                    }}
+                                    onClick={() => setFormData({ name: '', email: '', message: '' })}
+                                >
+                                    Clear
+                                </Button>
+                            </div>
+                        </Form>
+                    </div>
+                    
+                    {/* Glassmorphism Form */}
+                    <div className="glass-card">
+                        <h2 className="glass-title">🔮 Glassmorphism Form</h2>
+                        
+                        <Form 
+                            variant="minimal"
+                            padding="0"
+                            customStyles={{
+                                background: 'transparent'
+                            }}
+                        >
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1rem' }}>
+                                <FormField 
+                                    label="Username" 
+                                    labelVariant="glow"
+                                >
+                                    <Input 
+                                        variant="glass-blue"
+                                        icon="👤"
+                                        iconPosition="left"
+                                        placeholder="Enter username"
+                                        customStyles={{
+                                            padding: '15px 20px',
+                                            borderRadius: '10px'
+                                        }}
+                                    />
+                                </FormField>
+                                
+                                <FormField 
+                                    label="Password" 
+                                    labelVariant="glow"
+                                >
+                                    <Input 
+                                        type="password"
+                                        variant="glass-purple"
+                                        icon="🔒"
+                                        iconPosition="left"
+                                        placeholder="Enter password"
+                                        customStyles={{
+                                            padding: '15px 20px',
+                                            borderRadius: '10px'
+                                        }}
+                                    />
+                                </FormField>
+                            </div>
+                            
+                            <Button 
+                                variant="grad1"
+                                size="lg"
+                                customStyles={{
+                                    background: 'linear-gradient(45deg, #ff6b6b, #4ecdc4)',
+                                    color: 'white',
+                                    border: 'none',
+                                    boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
+                                    width: '100%',
+                                    marginTop: '1rem',
+                                    padding: '15px 30px',
+                                    borderRadius: '10px'
+                                }}
+                            >
+                                Sign In
+                            </Button>
+                        </Form>
+                    </div>
+                    
+                    {/* Footer */}
+                    <footer style={{ 
+                        textAlign: 'center', 
+                        padding: '2rem 0',
+                        color: '#6b7280'
+                    }}>
+                        <p className="text-lg">
+                            🎨 UI-GIZMO HTML Example - No build process required!
+                        </p>
+                        <p className="text-sm mt-2">
+                            Just include the CDN links and start building
+                        </p>
+                    </footer>
+                </div>
+            );
+        };
+        
+        ReactDOM.render(<HTMLExample />, document.getElementById('root'));
+    </script>
+</body>
+</html>

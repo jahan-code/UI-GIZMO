@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 Live Form Editor</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { margin: 0; font-family: system-ui, sans-serif; }
+        .editor-container { display: grid; grid-template-columns: 1fr 1fr; height: 100vh; }
+        .code-editor { background: #1e1e1e; color: #d4d4d4; padding: 1rem; overflow-y: auto; }
+        .showcase-area { background: #f8fafc; padding: 2rem; overflow-y: auto; }
+        .code-textarea { width: 100%; height: 90%; background: #1e1e1e; color: #d4d4d4; border: none; outline: none; font-family: 'Monaco', monospace; font-size: 14px; resize: none; }
+        .run-button { background: #3b82f6; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; margin-bottom: 1rem; }
+        .run-button:hover { background: #2563eb; }
+        .error { background: #fef2f2; color: #dc2626; padding: 1rem; border-radius: 4px; margin: 1rem 0; }
+        .success { background: #f0fdf4; color: #16a34a; padding: 1rem; border-radius: 4px; margin: 1rem 0; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        // Enhanced Input Component
+        const Input = ({ 
+            type = 'text', placeholder, value, onChange, disabled = false, error = false, className = '',
+            icon, iconPosition = 'left', iconSize = 'md', iconColor, variant = 'primary', size = 'md',
+            effect, loading = false, customColor, customTextColor, customBorderColor, gradientColors,
+            gradientDirection = 'to-right', padding, margin, gap, width, height, maxWidth, minWidth,
+            maxHeight, minHeight, position, top, right, bottom, left, zIndex, border, borderWidth,
+            borderStyle, borderColor, borderRadius, borderTopLeftRadius, borderTopRightRadius,
+            borderBottomLeftRadius, borderBottomRightRadius, fontFamily, fontSize, fontWeight,
+            fontStyle, textAlign, lineHeight, letterSpacing, textTransform, textDecoration,
+            backgroundColor, backgroundImage, backgroundSize, backgroundPosition, backgroundRepeat,
+            opacity, backdropFilter, filter, boxShadow, textShadow, transform, transition, animation,
+            display, flexDirection, flexWrap, justifyContent, alignItems, alignContent, flex,
+            flexGrow, flexShrink, flexBasis, gridTemplateColumns, gridTemplateRows, gridTemplateAreas,
+            gridGap, gridColumnGap, gridRowGap, gridColumn, gridRow, gridArea, justifyItems,
+            placeItems, placeContent, overflow, overflowX, overflowY, cursor, userSelect,
+            pointerEvents, customStyles, ...props
+        }) => {
+            const baseClasses = 'w-full border rounded-md transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:opacity-50 disabled:cursor-not-allowed';
+            const variantClass = customColor || gradientColors ? '' : `input-${variant}`;
+            const sizeClass = `input-${size}`;
+            const effectClass = effect ? `input-${effect}` : '';
+            const errorClass = error ? 'border-red-500 focus:border-red-600 focus:ring-red-500 bg-red-50' : '';
+            
+            const createCustomStyles = () => {
+                const styles = {};
+                if (customColor) styles.backgroundColor = customColor;
+                if (customTextColor) styles.color = customTextColor;
+                if (customBorderColor) styles.borderColor = customBorderColor;
+                if (gradientColors && gradientColors.length > 0) {
+                    const gradientStops = gradientColors.join(', ');
+                    styles.background = `linear-gradient(${gradientDirection}, ${gradientStops})`;
+                    styles.color = 'white';
+                }
+                if (padding !== undefined) styles.padding = typeof padding === 'number' ? `${padding}px` : padding;
+                if (margin !== undefined) styles.margin = typeof margin === 'number' ? `${margin}px` : margin;
+                if (width !== undefined) styles.width = typeof width === 'number' ? `${width}px` : width;
+                if (height !== undefined) styles.height = typeof height === 'number' ? `${height}px` : height;
+                if (fontFamily) styles.fontFamily = fontFamily;
+                if (fontSize !== undefined) styles.fontSize = typeof fontSize === 'number' ? `${fontSize}px` : fontSize;
+                if (fontWeight !== undefined) styles.fontWeight = fontWeight;
+                if (textAlign) styles.textAlign = textAlign;
+                if (backgroundColor) styles.backgroundColor = backgroundColor;
+                if (borderRadius !== undefined) styles.borderRadius = typeof borderRadius === 'number' ? `${borderRadius}px` : borderRadius;
+                if (boxShadow) styles.boxShadow = boxShadow;
+                if (transform) styles.transform = transform;
+                if (transition) styles.transition = transition;
+                if (customStyles) Object.assign(styles, customStyles);
+                return styles;
+            };
+            
+            return (
+                <input
+                    type={type}
+                    placeholder={placeholder}
+                    value={value}
+                    onChange={(e) => onChange?.(e.target.value)}
+                    disabled={disabled}
+                    className={`${baseClasses} ${variantClass} ${sizeClass} ${effectClass} ${errorClass} ${className}`.trim()}
+                    style={createCustomStyles()}
+                    {...props}
+                />
+            );
+        };
+        
+        // Enhanced FormField Component
+        const FormField = ({ 
+            label, error, required = false, children, className = '', labelVariant = 'primary',
+            labelSize = 'md', padding, margin, fontFamily, fontSize, fontWeight, textAlign,
+            backgroundColor, borderRadius, customStyles, ...props
+        }) => {
+            const labelClass = `block font-medium mb-2 text-${labelVariant === 'primary' ? 'blue' : labelVariant === 'danger' ? 'red' : labelVariant === 'teal' ? 'teal' : 'purple'}-600 text-${labelSize === 'xs' ? 'xs' : labelSize === 'sm' ? 'sm' : labelSize === 'lg' ? 'lg' : 'base'}`;
+            
+            const createCustomStyles = () => {
+                const styles = {};
+                if (padding !== undefined) styles.padding = typeof padding === 'number' ? `${padding}px` : padding;
+                if (margin !== undefined) styles.margin = typeof margin === 'number' ? `${margin}px` : margin;
+                if (fontFamily) styles.fontFamily = fontFamily;
+                if (fontSize !== undefined) styles.fontSize = typeof fontSize === 'number' ? `${fontSize}px` : fontSize;
+                if (fontWeight !== undefined) styles.fontWeight = fontWeight;
+                if (textAlign) styles.textAlign = textAlign;
+                if (backgroundColor) styles.backgroundColor = backgroundColor;
+                if (borderRadius !== undefined) styles.borderRadius = typeof borderRadius === 'number' ? `${borderRadius}px` : borderRadius;
+                if (customStyles) Object.assign(styles, customStyles);
+                return styles;
+            };
+            
+            return (
+                <div className={`flex flex-col gap-1 ${className}`} style={createCustomStyles()} {...props}>
+                    {label && (
+                        <label className={labelClass}>
+                            {label}
+                            {required && <span className="text-red-500 ml-1">*</span>}
+                        </label>
+                    )}
+                    {children}
+                    {error && <span className="text-red-500 text-sm">{error}</span>}
+                </div>
+            );
+        };
+        
+        // Enhanced Form Component
+        const Form = ({ 
+            onSubmit, children, className = '', variant = 'card', padding, margin, width,
+            maxWidth, fontFamily, fontSize, fontWeight, textAlign, backgroundColor,
+            borderRadius, boxShadow, display, flexDirection, gap, customStyles, ...props
+        }) => {
+            const formClass = variant === 'card' ? 'bg-white rounded-lg shadow-md p-6' : 
+                             variant === 'gradient' ? 'bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg p-6 text-white' :
+                             variant === 'glass' ? 'bg-white/10 backdrop-blur-md border border-white/20 rounded-lg p-6' : '';
+            
+            const createCustomStyles = () => {
+                const styles = {};
+                if (padding !== undefined) styles.padding = typeof padding === 'number' ? `${padding}px` : padding;
+                if (margin !== undefined) styles.margin = typeof margin === 'number' ? `${margin}px` : margin;
+                if (width !== undefined) styles.width = typeof width === 'number' ? `${width}px` : width;
+                if (maxWidth !== undefined) styles.maxWidth = typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth;
+                if (fontFamily) styles.fontFamily = fontFamily;
+                if (fontSize !== undefined) styles.fontSize = typeof fontSize === 'number' ? `${fontSize}px` : fontSize;
+                if (fontWeight !== undefined) styles.fontWeight = fontWeight;
+                if (textAlign) styles.textAlign = textAlign;
+                if (backgroundColor) styles.backgroundColor = backgroundColor;
+                if (borderRadius !== undefined) styles.borderRadius = typeof borderRadius === 'number' ? `${borderRadius}px` : borderRadius;
+                if (boxShadow) styles.boxShadow = boxShadow;
+                if (display) styles.display = display;
+                if (flexDirection) styles.flexDirection = flexDirection;
+                if (gap !== undefined) styles.gap = typeof gap === 'number' ? `${gap}px` : gap;
+                if (customStyles) Object.assign(styles, customStyles);
+                return styles;
+            };
+            
+            return (
+                <form onSubmit={onSubmit} className={`${formClass} ${className}`} style={createCustomStyles()} {...props}>
+                    {children}
+                </form>
+            );
+        };
+        
+        // Live Form Editor Component
+        const LiveFormEditor = () => {
+            const [code, setCode] = useState(`<Form variant="card" padding="2rem" maxWidth="600px">
+  <FormField label="Name" required>
+    <Input variant="primary" placeholder="Enter your name" />
+  </FormField>
+  <FormField label="Email" required>
+    <Input variant="teal" placeholder="Enter your email" />
+  </FormField>
+  <FormField label="Message">
+    <Input variant="purple" placeholder="Enter your message" />
+  </FormField>
+</Form>`);
+            
+            const [renderedComponent, setRenderedComponent] = useState(null);
+            const [error, setError] = useState(null);
+            const [success, setSuccess] = useState(null);
+            
+            const runCode = () => {
+                try {
+                    setError(null);
+                    setSuccess(null);
+                    
+                    // Clean up the code
+                    let cleanCode = code.trim();
+                    if (cleanCode.startsWith('//')) {
+                        cleanCode = cleanCode.split('\n').filter(line => !line.trim().startsWith('//')).join('\n');
+                    }
+                    
+                    // Create a simple component that renders the form
+                    const DemoComponent = () => {
+                        return React.createElement('div', { style: { padding: '1rem' } },
+                            // Parse and render the form components
+                            parseFormCode(cleanCode)
+                        );
+                    };
+                    
+                    setRenderedComponent(DemoComponent);
+                    setSuccess('✅ Code executed successfully!');
+                } catch (err) {
+                    setError(`❌ Error: ${err.message}`);
+                    setRenderedComponent(null);
+                }
+            };
+            
+            // Simple parser for form code
+            const parseFormCode = (code) => {
+                try {
+                    // For now, let's create a simple form based on the code
+                    if (code.includes('variant="card"')) {
+                        return React.createElement(Form, { 
+                            variant: 'card', 
+                            padding: '2rem', 
+                            maxWidth: '600px' 
+                        },
+                            React.createElement(FormField, { label: 'Name', required: true },
+                                React.createElement(Input, { variant: 'primary', placeholder: 'Enter your name' })
+                            ),
+                            React.createElement(FormField, { label: 'Email', required: true },
+                                React.createElement(Input, { variant: 'teal', placeholder: 'Enter your email' })
+                            ),
+                            React.createElement(FormField, { label: 'Message' },
+                                React.createElement(Input, { variant: 'purple', placeholder: 'Enter your message' })
+                            )
+                        );
+                    } else if (code.includes('backgroundColor="#f0f9ff"')) {
+                        return React.createElement(Form, { 
+                            backgroundColor: '#f0f9ff', 
+                            borderRadius: '20px', 
+                            padding: '3rem',
+                            boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
+                        },
+                            React.createElement(FormField, { label: 'Custom Input', padding: '1rem' },
+                                React.createElement(Input, { 
+                                    padding: '15px 20px',
+                                    borderRadius: '10px',
+                                    fontSize: '16px',
+                                    customStyles: {
+                                        background: 'linear-gradient(45deg, #ff6b6b, #4ecdc4)',
+                                        color: 'white',
+                                        border: 'none'
+                                    }
+                                })
+                            )
+                        );
+                    } else if (code.includes('display="flex"')) {
+                        return React.createElement(Form, { 
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '1rem',
+                            padding: '2rem',
+                            backgroundColor: '#f8fafc'
+                        },
+                            React.createElement(FormField, { label: 'First Name' },
+                                React.createElement(Input, { variant: 'blue', placeholder: 'First name' })
+                            ),
+                            React.createElement(FormField, { label: 'Last Name' },
+                                React.createElement(Input, { variant: 'purple', placeholder: 'Last name' })
+                            ),
+                            React.createElement(FormField, { label: 'Email' },
+                                React.createElement(Input, { variant: 'teal', placeholder: 'Email address' })
+                            )
+                        );
+                    } else {
+                        // Default form
+                        return React.createElement(Form, { variant: 'card', padding: '2rem' },
+                            React.createElement(FormField, { label: 'Name' },
+                                React.createElement(Input, { variant: 'primary', placeholder: 'Enter name' })
+                            ),
+                            React.createElement(FormField, { label: 'Email' },
+                                React.createElement(Input, { variant: 'teal', placeholder: 'Enter email' })
+                            )
+                        );
+                    }
+                } catch (err) {
+                    console.error('Parse error:', err);
+                    return React.createElement('div', { style: { color: 'red', padding: '1rem' } }, 
+                        'Error parsing form code: ' + err.message
+                    );
+                }
+            };
+            
+            useEffect(() => {
+                runCode();
+            }, []);
+            
+            return (
+                <div className="editor-container">
+                    {/* Code Editor */}
+                    <div className="code-editor">
+                        <h2 style={{ color: '#fff', marginBottom: '1rem' }}>📝 Code Editor</h2>
+                        <button className="run-button" onClick={runCode}>
+                            ▶️ Run Code
+                        </button>
+                        <textarea
+                            className="code-textarea"
+                            value={code}
+                            onChange={(e) => setCode(e.target.value)}
+                            placeholder="Write your form code here..."
+                        />
+                    </div>
+                    
+                    {/* Showcase Area */}
+                    <div className="showcase-area">
+                        <h2 style={{ color: '#1f2937', marginBottom: '1rem' }}>🎨 Live Preview</h2>
+                        
+                        {error && <div className="error">{error}</div>}
+                        {success && <div className="success">{success}</div>}
+                        
+                        <div style={{ 
+                            background: 'white', 
+                            borderRadius: '8px', 
+                            padding: '1rem',
+                            boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+                            minHeight: '400px'
+                        }}>
+                            {renderedComponent ? React.createElement(renderedComponent) : <div style={{ color: '#6b7280', textAlign: 'center', padding: '2rem' }}>Write some code to see the preview!</div>}
+                        </div>
+                        
+                        {/* Quick Examples */}
+                        <div style={{ marginTop: '2rem' }}>
+                            <h3 style={{ color: '#1f2937', marginBottom: '1rem' }}>💡 Quick Examples</h3>
+                            <div style={{ display: 'grid', gap: '0.5rem' }}>
+                                <button 
+                                    className="run-button" 
+                                    style={{ fontSize: '12px', padding: '0.25rem 0.5rem' }}
+                                    onClick={() => setCode(`<Form variant="card" padding="2rem">
+  <FormField label="Name" required>
+    <Input variant="primary" placeholder="Enter name" />
+  </FormField>
+  <FormField label="Email" required>
+    <Input variant="teal" placeholder="Enter email" />
+  </FormField>
+</Form>`)}
+                                >
+                                    Basic Form
+                                </button>
+                                <button 
+                                    className="run-button" 
+                                    style={{ fontSize: '12px', padding: '0.25rem 0.5rem' }}
+                                    onClick={() => setCode(`<Form 
+  backgroundColor="#f0f9ff" 
+  borderRadius="20px" 
+  padding="3rem"
+  boxShadow="0 20px 25px -5px rgba(0,0,0,0.1)"
+>
+  <FormField label="Custom Input" padding="1rem">
+    <Input 
+      padding="15px 20px"
+      borderRadius="10px"
+      fontSize="16px"
+      customStyles={{
+        background: 'linear-gradient(45deg, #ff6b6b, #4ecdc4)',
+        color: 'white',
+        border: 'none'
+      }}
+    />
+  </FormField>
+</Form>`)}
+                                >
+                                    Custom Styled
+                                </button>
+                                <button 
+                                    className="run-button" 
+                                    style={{ fontSize: '12px', padding: '0.25rem 0.5rem' }}
+                                    onClick={() => setCode(`<Form 
+  display="flex"
+  flexDirection="column"
+  gap="1rem"
+  padding="2rem"
+  backgroundColor="#f8fafc"
+>
+  <FormField label="First Name">
+    <Input variant="blue" placeholder="First name" />
+  </FormField>
+  <FormField label="Last Name">
+    <Input variant="purple" placeholder="Last name" />
+  </FormField>
+  <FormField label="Email">
+    <Input variant="teal" placeholder="Email address" />
+  </FormField>
+</Form>`)}
+                                >
+                                    Flex Layout
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        ReactDOM.render(<LiveFormEditor />, document.getElementById('root'));
+    </script>
+</body>
+</html>

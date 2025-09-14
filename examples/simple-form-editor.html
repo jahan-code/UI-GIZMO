@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 Simple Form Editor</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { margin: 0; font-family: system-ui, sans-serif; }
+        .editor-container { display: grid; grid-template-columns: 1fr 1fr; height: 100vh; }
+        .code-editor { background: #1e1e1e; color: #d4d4d4; padding: 1rem; overflow-y: auto; }
+        .showcase-area { background: #f8fafc; padding: 2rem; overflow-y: auto; }
+        .code-textarea { width: 100%; height: 90%; background: #1e1e1e; color: #d4d4d4; border: none; outline: none; font-family: 'Monaco', monospace; font-size: 14px; resize: none; }
+        .run-button { background: #3b82f6; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; margin-bottom: 1rem; }
+        .run-button:hover { background: #2563eb; }
+        .error { background: #fef2f2; color: #dc2626; padding: 1rem; border-radius: 4px; margin: 1rem 0; }
+        .success { background: #f0fdf4; color: #16a34a; padding: 1rem; border-radius: 4px; margin: 1rem 0; }
+        
+        /* Input Styles */
+        .input { @apply w-full border rounded-md transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:opacity-50 disabled:cursor-not-allowed; }
+        .input-primary { @apply border-blue-600 focus:border-blue-700 focus:ring-blue-500 bg-white; }
+        .input-teal { @apply border-teal-500 focus:border-teal-600 focus:ring-teal-500 bg-white; }
+        .input-purple { @apply border-purple-500 focus:border-purple-600 focus:ring-purple-500 bg-white; }
+        .input-blue { @apply border-blue-500 focus:border-blue-600 focus:ring-blue-500 bg-white; }
+        .input-md { height: 40px; padding: 0 16px; font-size: 14px; }
+        .input-lg { height: 48px; padding: 0 20px; font-size: 16px; }
+        
+        /* Form Styles */
+        .form-card { background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .form-gradient { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; padding: 2rem; color: white; }
+        .form-glass { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 12px; padding: 2rem; }
+        
+        /* Label Styles */
+        .label { @apply block text-sm font-medium mb-2; }
+        .label-primary { @apply text-blue-600; }
+        .label-teal { @apply text-teal-600; }
+        .label-purple { @apply text-purple-600; }
+        .label-blue { @apply text-blue-600; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        // Simple Input Component
+        const Input = ({ variant = 'primary', size = 'md', placeholder, padding, margin, fontSize, customStyles, ...props }) => {
+            const baseClasses = 'input';
+            const variantClass = `input-${variant}`;
+            const sizeClass = `input-${size}`;
+            
+            const styles = {
+                ...customStyles,
+                ...(padding && { padding: typeof padding === 'number' ? `${padding}px` : padding }),
+                ...(margin && { margin: typeof margin === 'number' ? `${margin}px` : margin }),
+                ...(fontSize && { fontSize: typeof fontSize === 'number' ? `${fontSize}px` : fontSize })
+            };
+            
+            return (
+                <input
+                    placeholder={placeholder}
+                    className={`${baseClasses} ${variantClass} ${sizeClass}`}
+                    style={styles}
+                    {...props}
+                />
+            );
+        };
+        
+        // Simple FormField Component
+        const FormField = ({ label, required = false, children, labelVariant = 'primary', padding, margin, ...props }) => {
+            const labelClass = `label label-${labelVariant}`;
+            
+            const styles = {
+                ...(padding && { padding: typeof padding === 'number' ? `${padding}px` : padding }),
+                ...(margin && { margin: typeof margin === 'number' ? `${margin}px` : margin })
+            };
+            
+            return (
+                <div className="flex flex-col gap-1" style={styles} {...props}>
+                    {label && (
+                        <label className={labelClass}>
+                            {label}
+                            {required && <span className="text-red-500 ml-1">*</span>}
+                        </label>
+                    )}
+                    {children}
+                </div>
+            );
+        };
+        
+        // Simple Form Component
+        const Form = ({ variant = 'card', children, padding, margin, width, maxWidth, backgroundColor, borderRadius, boxShadow, display, flexDirection, gap, customStyles, ...props }) => {
+            const formClass = variant === 'card' ? 'form-card' : 
+                             variant === 'gradient' ? 'form-gradient' :
+                             variant === 'glass' ? 'form-glass' : '';
+            
+            const styles = {
+                ...customStyles,
+                ...(padding && { padding: typeof padding === 'number' ? `${padding}px` : padding }),
+                ...(margin && { margin: typeof margin === 'number' ? `${margin}px` : margin }),
+                ...(width && { width: typeof width === 'number' ? `${width}px` : width }),
+                ...(maxWidth && { maxWidth: typeof maxWidth === 'number' ? `${maxWidth}px` : maxWidth }),
+                ...(backgroundColor && { backgroundColor }),
+                ...(borderRadius && { borderRadius: typeof borderRadius === 'number' ? `${borderRadius}px` : borderRadius }),
+                ...(boxShadow && { boxShadow }),
+                ...(display && { display }),
+                ...(flexDirection && { flexDirection }),
+                ...(gap && { gap: typeof gap === 'number' ? `${gap}px` : gap })
+            };
+            
+            return (
+                <form className={formClass} style={styles} {...props}>
+                    {children}
+                </form>
+            );
+        };
+        
+        // Simple Form Editor
+        const SimpleFormEditor = () => {
+            const [selectedExample, setSelectedExample] = useState('basic');
+            const [error, setError] = useState(null);
+            const [success, setSuccess] = useState(null);
+            
+            const examples = {
+                basic: {
+                    title: 'Basic Form',
+                    component: (
+                        <Form variant="card" padding="2rem" maxWidth="600px">
+                            <FormField label="Name" required>
+                                <Input variant="primary" placeholder="Enter your name" />
+                            </FormField>
+                            <FormField label="Email" required>
+                                <Input variant="teal" placeholder="Enter your email" />
+                            </FormField>
+                            <FormField label="Message">
+                                <Input variant="purple" placeholder="Enter your message" />
+                            </FormField>
+                        </Form>
+                    )
+                },
+                custom: {
+                    title: 'Custom Styled Form',
+                    component: (
+                        <Form 
+                            backgroundColor="#f0f9ff" 
+                            borderRadius="20px" 
+                            padding="3rem"
+                            boxShadow="0 20px 25px -5px rgba(0,0,0,0.1)"
+                        >
+                            <FormField label="Custom Input" padding="1rem">
+                                <Input 
+                                    padding="15px 20px"
+                                    borderRadius="10px"
+                                    fontSize="16px"
+                                    customStyles={{
+                                        background: 'linear-gradient(45deg, #ff6b6b, #4ecdc4)',
+                                        color: 'white',
+                                        border: 'none',
+                                        borderRadius: '8px'
+                                    }}
+                                />
+                            </FormField>
+                        </Form>
+                    )
+                },
+                flex: {
+                    title: 'Flex Layout Form',
+                    component: (
+                        <Form 
+                            display="flex"
+                            flexDirection="column"
+                            gap="1rem"
+                            padding="2rem"
+                            backgroundColor="#f8fafc"
+                        >
+                            <FormField label="First Name">
+                                <Input variant="blue" placeholder="First name" />
+                            </FormField>
+                            <FormField label="Last Name">
+                                <Input variant="purple" placeholder="Last name" />
+                            </FormField>
+                            <FormField label="Email">
+                                <Input variant="teal" placeholder="Email address" />
+                            </FormField>
+                        </Form>
+                    )
+                },
+                gradient: {
+                    title: 'Gradient Form',
+                    component: (
+                        <Form variant="gradient">
+                            <FormField label="Username" labelVariant="gradient">
+                                <Input 
+                                    placeholder="Enter username"
+                                    customStyles={{
+                                        background: 'rgba(255,255,255,0.2)',
+                                        color: 'white',
+                                        border: '1px solid rgba(255,255,255,0.3)',
+                                        borderRadius: '8px'
+                                    }}
+                                />
+                            </FormField>
+                            <FormField label="Password" labelVariant="gradient">
+                                <Input 
+                                    type="password"
+                                    placeholder="Enter password"
+                                    customStyles={{
+                                        background: 'rgba(255,255,255,0.2)',
+                                        color: 'white',
+                                        border: '1px solid rgba(255,255,255,0.3)',
+                                        borderRadius: '8px'
+                                    }}
+                                />
+                            </FormField>
+                        </Form>
+                    )
+                }
+            };
+            
+            const handleExampleChange = (exampleKey) => {
+                setSelectedExample(exampleKey);
+                setError(null);
+                setSuccess('✅ Form loaded successfully!');
+            };
+            
+            useEffect(() => {
+                setSuccess('✅ Ready to showcase forms!');
+            }, []);
+            
+            return (
+                <div className="editor-container">
+                    {/* Code Editor */}
+                    <div className="code-editor">
+                        <h2 style={{ color: '#fff', marginBottom: '1rem' }}>📝 Form Examples</h2>
+                        <div style={{ display: 'grid', gap: '0.5rem', marginBottom: '1rem' }}>
+                            {Object.entries(examples).map(([key, example]) => (
+                                <button 
+                                    key={key}
+                                    className="run-button" 
+                                    style={{ 
+                                        fontSize: '12px', 
+                                        padding: '0.5rem',
+                                        background: selectedExample === key ? '#1d4ed8' : '#3b82f6'
+                                    }}
+                                    onClick={() => handleExampleChange(key)}
+                                >
+                                    {example.title}
+                                </button>
+                            ))}
+                        </div>
+                        
+                        <div style={{ color: '#d4d4d4', fontSize: '12px', marginTop: '1rem' }}>
+                            <h3 style={{ color: '#fff', marginBottom: '0.5rem' }}>Current Example:</h3>
+                            <div style={{ background: '#2d2d2d', padding: '1rem', borderRadius: '4px' }}>
+                                <strong>{examples[selectedExample].title}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {/* Showcase Area */}
+                    <div className="showcase-area">
+                        <h2 style={{ color: '#1f2937', marginBottom: '1rem' }}>🎨 Live Preview</h2>
+                        
+                        {error && <div className="error">{error}</div>}
+                        {success && <div className="success">{success}</div>}
+                        
+                        <div style={{ 
+                            background: 'white', 
+                            borderRadius: '8px', 
+                            padding: '1rem',
+                            boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+                            minHeight: '400px'
+                        }}>
+                            {examples[selectedExample].component}
+                        </div>
+                        
+                        {/* Code Snippet */}
+                        <div style={{ marginTop: '2rem' }}>
+                            <h3 style={{ color: '#1f2937', marginBottom: '1rem' }}>💻 Code Snippet</h3>
+                            <div style={{ 
+                                background: '#1f2937', 
+                                padding: '1rem', 
+                                borderRadius: '8px',
+                                color: '#f9fafb',
+                                fontSize: '12px',
+                                fontFamily: 'Monaco, monospace',
+                                overflow: 'auto'
+                            }}>
+                                <pre>{getCodeSnippet(selectedExample)}</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // Get code snippet for current example
+        const getCodeSnippet = (exampleKey) => {
+            const snippets = {
+                basic: `<Form variant="card" padding="2rem" maxWidth="600px">
+  <FormField label="Name" required>
+    <Input variant="primary" placeholder="Enter your name" />
+  </FormField>
+  <FormField label="Email" required>
+    <Input variant="teal" placeholder="Enter your email" />
+  </FormField>
+  <FormField label="Message">
+    <Input variant="purple" placeholder="Enter your message" />
+  </FormField>
+</Form>`,
+                custom: `<Form 
+  backgroundColor="#f0f9ff" 
+  borderRadius="20px" 
+  padding="3rem"
+  boxShadow="0 20px 25px -5px rgba(0,0,0,0.1)"
+>
+  <FormField label="Custom Input" padding="1rem">
+    <Input 
+      padding="15px 20px"
+      borderRadius="10px"
+      fontSize="16px"
+      customStyles={{
+        background: 'linear-gradient(45deg, #ff6b6b, #4ecdc4)',
+        color: 'white',
+        border: 'none'
+      }}
+    />
+  </FormField>
+</Form>`,
+                flex: `<Form 
+  display="flex"
+  flexDirection="column"
+  gap="1rem"
+  padding="2rem"
+  backgroundColor="#f8fafc"
+>
+  <FormField label="First Name">
+    <Input variant="blue" placeholder="First name" />
+  </FormField>
+  <FormField label="Last Name">
+    <Input variant="purple" placeholder="Last name" />
+  </FormField>
+  <FormField label="Email">
+    <Input variant="teal" placeholder="Email address" />
+  </FormField>
+</Form>`,
+                gradient: `<Form variant="gradient">
+  <FormField label="Username" labelVariant="gradient">
+    <Input 
+      placeholder="Enter username"
+      customStyles={{
+        background: 'rgba(255,255,255,0.2)',
+        color: 'white',
+        border: '1px solid rgba(255,255,255,0.3)'
+      }}
+    />
+  </FormField>
+  <FormField label="Password" labelVariant="gradient">
+    <Input 
+      type="password"
+      placeholder="Enter password"
+      customStyles={{
+        background: 'rgba(255,255,255,0.2)',
+        color: 'white',
+        border: '1px solid rgba(255,255,255,0.3)'
+      }}
+    />
+  </FormField>
+</Form>`
+            };
+            return snippets[exampleKey] || '';
+        };
+        
+        ReactDOM.render(<SimpleFormEditor />, document.getElementById('root'));
+    </script>
+</body>
+</html>
